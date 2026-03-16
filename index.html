@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HYPER GOLF 営業報告</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0efe9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e0dfd8;--border2:#ccc;
+  --accent:#1a1a1a;--accent-light:#f0efe9;
+  --success:#2d7a4f;--success-bg:#edf7f1;
+  --warn:#b45309;--warn-bg:#fef3e2;
+  --danger:#b91c1c;--danger-bg:#fef2f2;
+  --info:#1d4ed8;--info-bg:#eff6ff;
+  --radius:8px;--radius-lg:12px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif;font-size:14px;line-height:1.6;}
+
+/* レイアウト */
+#app{max-width:900px;margin:0 auto;padding:1rem;}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 0 1.25rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem;}
+.hdr-left h1{font-size:17px;font-weight:600;letter-spacing:-.3px;}
+.hdr-left p{font-size:12px;color:var(--text2);margin-top:2px;}
+
+/* ナビ */
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1.5rem;background:var(--surface2);padding:4px;border-radius:var(--radius-lg);}
+.nb{flex:1;min-width:60px;padding:8px 10px;border:none;background:transparent;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text2);text-align:center;transition:all .15s;}
+.nb:hover{background:var(--surface);color:var(--text);}
+.nb.act{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+/* カード */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.card-title{font-size:13px;font-weight:600;margin-bottom:1rem;color:var(--text);}
+
+/* セクションタブ */
+.stabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1rem;}
+.stb{padding:5px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;font-size:12px;background:var(--surface);color:var(--text2);transition:all .15s;}
+.stb.act{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* フォーム */
+.fl{display:flex;flex-direction:column;gap:4px;}
+.lb{font-size:11px;color:var(--text2);font-weight:500;}
+.fi{border:1px solid var(--border2);border-radius:var(--radius);padding:8px 10px;font-size:14px;background:var(--surface);color:var(--text);width:100%;transition:border-color .15s;}
+.fi:focus{outline:none;border-color:var(--accent);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius);margin-bottom:6px;}
+.pair-lbl{font-size:11px;color:var(--text2);margin-bottom:3px;font-weight:500;}
+.sec{font-size:11px;font-weight:600;color:var(--text2);margin:1.25rem 0 .6rem;text-transform:uppercase;letter-spacing:.07em;}
+.divhr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+
+/* ボタン */
+.btn{background:var(--surface);border:1px solid var(--border2);padding:8px 18px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text);transition:all .15s;}
+.btn:hover{background:var(--surface2);}
+.btn-p{background:var(--accent);color:#fff;border:none;padding:10px 24px;border-radius:var(--radius);cursor:pointer;font-size:14px;font-weight:600;transition:opacity .15s;}
+.btn-p:hover{opacity:.85;}
+.btn-p:disabled{opacity:.4;cursor:not-allowed;}
+.btn-d{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:5px 11px;border-radius:var(--radius);cursor:pointer;font-size:12px;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-store{background:var(--surface2);border:1px solid var(--border);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;color:var(--text2);}
+
+/* メッセージ */
+.al{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:10px;}
+.als{background:var(--success-bg);color:var(--success);}
+.ali{background:var(--info-bg);color:var(--info);}
+.alw{background:var(--warn-bg);color:var(--warn);}
+.ale{background:var(--danger-bg);color:var(--danger);}
+
+/* サマリーカード */
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;}
+.sc .sv{font-size:22px;font-weight:600;margin:4px 0 2px;letter-spacing:-.5px;}
+.sc .sl{font-size:11px;color:var(--text2);}
+.sc .sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* 一覧行 */
+.dr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:5px;transition:background .1s;}
+.dr:hover{background:var(--surface2);}
+
+/* 接続状態 */
+.conn-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;}
+.conn-ok{background:#2d7a4f;}
+.conn-ng{background:#b91c1c;}
+.conn-wait{background:#b45309;}
+
+/* スピナー */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* レスポンシブ */
+@media(max-width:600px){
+  .fi{padding:11px 12px;font-size:16px;}
+  .btn-p{width:100%;padding:13px;font-size:15px;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .g4{grid-template-columns:1fr 1fr;}
+  .pair{grid-template-columns:1fr;}
+  .nav{gap:2px;}
+  .nb{font-size:12px;padding:7px 6px;}
+  #app{padding:.75rem;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ヘッダー -->
+<div class="hdr">
+  <div class="hdr-left">
+    <h1>HYPER GOLF 営業報告</h1>
+    <p id="sub-title">読み込み中...</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span id="conn-status" style="font-size:11px;color:var(--text2);display:flex;align-items:center;">
+      <span class="conn-dot conn-wait"></span>未接続
+    </span>
+    <button class="btn-store" onclick="sw('settings')" id="store-btn">設定</button>
+    <span id="cnt-badge" style="font-size:11px;padding:3px 10px;border-radius:20px;background:var(--surface2);color:var(--text2);">0件</span>
+  </div>
+</div>
+
+<!-- ナビ -->
+<div class="nav">
+  <button class="nb act" onclick="sw('input')">入力</button>
+  <button class="nb" onclick="sw('list')">一覧</button>
+  <button class="nb" onclick="sw('dashboard')">集計</button>
+  <button class="nb" onclick="sw('export')">出力</button>
+  <button class="nb" onclick="sw('settings')">設定</button>
+</div>
+
+<!-- ===== 入力タブ ===== -->
+<div id="t-input">
+  <div class="card" style="padding:.875rem 1rem;margin-bottom:.75rem;">
+    <div class="g2" style="align-items:end;">
+      <div class="fl"><label class="lb">日付</label><input type="date" id="i-date" class="fi" style="font-size:15px;"/></div>
+      <div id="d-st" style="font-size:12px;color:var(--text2);padding-bottom:9px;"></div>
+    </div>
+  </div>
+  <div class="stabs">
+    <button class="stb act" onclick="showSec('s1',this)">利用・受付</button>
+    <button class="stb" onclick="showSec('s2',this)">売上</button>
+    <button class="stb" onclick="showSec('s3',this)">会費売上</button>
+    <button class="stb" onclick="showSec('s4',this)">指導・OP</button>
+    <button class="stb" onclick="showSec('s5',this)">会員プラン</button>
+    <button class="stb" onclick="showSec('s6',this)">物販・他</button>
+  </div>
+
+  <div id="s1" class="card">
+    <div class="sec">利用状況（D・E・F列）</div>
+    <div class="g3">
+      <div class="fl"><label class="lb">来店者数</label><input type="number" id="i-D" class="fi" placeholder="0" min="0"/></div>
+      <div class="fl"><label class="lb">見学者数</label><input type="number" id="i-E" class="fi" placeholder="0" min="0"/></div>
+      <div class="fl"><label class="lb">体験/予約者</label><input type="number" id="i-F" class="fi" placeholder="0" min="0"/></div>
+    </div>
+    <div class="sec">受付・会員変動（G〜O列）</div>
+    <div class="g3">
+      <div class="fl"><label class="lb">入会（店頭）G</label><input type="number" id="i-G" class="fi" placeholder="0" min="0"/></div>
+      <div class="fl"><label class="lb">入会（WEB）H</label><input type="number" id="i-H" class="fi" placeholder="0" min="0"/></div>
+      <div class="fl"><label class="lb">休会数 J</label><input type="number" id="i-J" class="fi" placeholder="0" min="0"/></div>
+    </div>
+    <div class="g3" style="margin-top:8px;">
+      <div class="fl"><label class="lb">退会（通常）K</label><input type="number" id="i-K" class="fi" placeholder="0" min="0"/></div>
+      <div class="fl"><label class="lb">退会（未納）L</label><input type="number" id="i-L" class="fi" placeholder="0" min="0"/></div>
+      <div class="fl"><label class="lb">退会（不良）M</label><input type="number" id="i-M" class="fi" placeholder="0" min="0"/></div>
+    </div>
+    <div style="margin-top:8px;max-width:200px;">
+      <div class="fl"><label class="lb">次月退会予定 O</label><input type="number" id="i-O" class="fi" placeholder="0" min="0"/></div>
+    </div>
+  </div>
+
+  <div id="s2" class="card" style="display:none;">
+    <div class="sec">売上（R〜U列）</div>
+    <div class="pair"><div><div class="pair-lbl">クレカ件数 R</div><input type="number" id="i-R" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">クレカ金額 S（円）</div><input type="number" id="i-S" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">現金件数 T</div><input type="number" id="i-T" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">現金金額 U（円）</div><input type="number" id="i-U" class="fi" placeholder="0" min="0"/></div></div>
+    <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius);font-size:13px;margin-top:4px;">
+      本日合計売上：<strong id="total-sales" style="font-size:16px;">¥0</strong>
+    </div>
+  </div>
+
+  <div id="s3" class="card" style="display:none;">
+    <div class="sec">会費売上 店頭（X〜AI列）</div>
+    <div class="pair"><div><div class="pair-lbl">入会金 件数 X</div><input type="number" id="i-X" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">入会金 金額 Y</div><input type="number" id="i-Y" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">事務手数料 件数 Z</div><input type="number" id="i-Z" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">事務手数料 金額 AA</div><input type="number" id="i-AA" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">月会費 件数 AB</div><input type="number" id="i-AB" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">月会費 金額 AC</div><input type="number" id="i-AC" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">年会費 件数 AD</div><input type="number" id="i-AD" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">年会費 金額 AE</div><input type="number" id="i-AE" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">休会費 件数 AF</div><input type="number" id="i-AF" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">休会費 金額 AG</div><input type="number" id="i-AG" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">退会費 件数 AH</div><input type="number" id="i-AH" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">退会費 金額 AI</div><input type="number" id="i-AI" class="fi" placeholder="0" min="0"/></div></div>
+  </div>
+
+  <div id="s4" class="card" style="display:none;">
+    <div class="sec">施設利用・指導・オプション（AJ〜AU列）</div>
+    <div class="pair"><div><div class="pair-lbl">ビジター体験 件数 AJ</div><input type="number" id="i-AJ" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">ビジター体験 金額 AK</div><input type="number" id="i-AK" class="fi" placeholder="0" min="0"/></div></div>
+    <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius);margin-bottom:6px;">
+      <div class="pair-lbl">マンツーマン実施件数 AL</div><input type="number" id="i-AL" class="fi" placeholder="0" min="0" style="max-width:180px;margin-top:3px;"/>
+    </div>
+    <div class="pair"><div><div class="pair-lbl">レッスンチケット 件数 AN</div><input type="number" id="i-AN" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">レッスンチケット 金額 AO</div><input type="number" id="i-AO" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">契約ロッカー 件数 AP</div><input type="number" id="i-AP" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">契約ロッカー 金額 AQ</div><input type="number" id="i-AQ" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">打席追加 件数 AR</div><input type="number" id="i-AR" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">打席追加 金額 AS</div><input type="number" id="i-AS" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">水素水 件数 AT</div><input type="number" id="i-AT" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">水素水 金額 AU</div><input type="number" id="i-AU" class="fi" placeholder="0" min="0"/></div></div>
+  </div>
+
+  <div id="s5" class="card" style="display:none;">
+    <div class="sec">会員コースプラン（AV〜BM列）</div>
+    <div class="pair"><div><div class="pair-lbl">ナイト会員 件数 AV</div><input type="number" id="i-AV" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">ナイト会員 金額 AW</div><input type="number" id="i-AW" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">平日DAY 件数 AX</div><input type="number" id="i-AX" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">平日DAY 金額 AY</div><input type="number" id="i-AY" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">全日会員 件数 AZ</div><input type="number" id="i-AZ" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">全日会員 金額 BA</div><input type="number" id="i-BA" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">プレミアム 件数 BB</div><input type="number" id="i-BB" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">プレミアム 金額 BC</div><input type="number" id="i-BC" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">リロクラブ 件数 BD</div><input type="number" id="i-BD" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">リロクラブ 金額 BE</div><input type="number" id="i-BE" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">グループ会員 件数 BF</div><input type="number" id="i-BF" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">グループ会員 金額 BG</div><input type="number" id="i-BG" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">法人会員 件数 BH</div><input type="number" id="i-BH" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">法人会員 金額 BI</div><input type="number" id="i-BI" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">全日レンジ 件数 BJ</div><input type="number" id="i-BJ" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">全日レンジ 金額 BK</div><input type="number" id="i-BK" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">VIP会員 件数 BL</div><input type="number" id="i-BL" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">VIP会員 金額 BM</div><input type="number" id="i-BM" class="fi" placeholder="0" min="0"/></div></div>
+  </div>
+
+  <div id="s6" class="card" style="display:none;">
+    <div class="sec">物販・その他（BN〜BQ列）</div>
+    <div class="pair"><div><div class="pair-lbl">物販 件数 BN</div><input type="number" id="i-BN" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">物販 金額 BO</div><input type="number" id="i-BO" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">その他 件数 BP</div><input type="number" id="i-BP" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">その他 金額 BQ</div><input type="number" id="i-BQ" class="fi" placeholder="0" min="0"/></div></div>
+  </div>
+
+  <div id="save-msg"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:1rem;">
+    <button class="btn-p" id="save-btn" onclick="saveDay()">この日を保存</button>
+    <button class="btn" onclick="clearForm()">クリア</button>
+  </div>
+</div>
+
+<!-- ===== 一覧タブ ===== -->
+<div id="t-list" style="display:none;">
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:1.25rem;" id="sum-cards"></div>
+  <div id="day-list"></div>
+</div>
+
+<!-- ===== ダッシュボード ===== -->
+<div id="t-dashboard" style="display:none;">
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+    <select id="db-month" class="fi" style="width:auto;min-width:110px;" onchange="renderDashboard()">
+      <option value="3">3月度</option><option value="4">4月度</option><option value="5">5月度</option>
+      <option value="6">6月度</option><option value="7">7月度</option><option value="8">8月度</option>
+      <option value="9">9月度</option><option value="10">10月度</option><option value="11">11月度</option>
+      <option value="12">12月度</option><option value="1">1月度</option><option value="2">2月度</option>
+    </select>
+  </div>
+  <div id="db-content"></div>
+</div>
+
+<!-- ===== Excel出力タブ ===== -->
+<div id="t-export" style="display:none;">
+  <div class="al ali">出力したファイルを既存ExcelのA16セルに「値のみ貼り付け」してください。</div>
+  <div class="card">
+    <div class="g2" style="margin-bottom:1rem;">
+      <div class="fl"><label class="lb">出力月</label>
+        <select id="exp-m" class="fi" onchange="renderExpPreview()">
+          <option value="3">3月度</option><option value="4">4月度</option><option value="5">5月度</option>
+          <option value="6">6月度</option><option value="7">7月度</option><option value="8">8月度</option>
+          <option value="9">9月度</option><option value="10">10月度</option><option value="11">11月度</option>
+          <option value="12">12月度</option><option value="1">1月度</option><option value="2">2月度</option>
+        </select>
+      </div>
+      <div class="fl"><label class="lb">形式</label>
+        <select id="exp-type" class="fi">
+          <option value="paste">貼り付け用（列位置一致）</option>
+          <option value="full">確認用（ヘッダー付き）</option>
+        </select>
+      </div>
+    </div>
+    <div id="exp-preview" style="font-size:13px;color:var(--text2);margin-bottom:1rem;"></div>
+    <button class="btn-p" onclick="exportExcel()">Excelをダウンロード</button>
+    <div id="exp-msg" style="margin-top:8px;font-size:12px;color:var(--text2);"></div>
+  </div>
+  <div class="sec">貼り付け手順</div>
+  <ol style="font-size:13px;color:var(--text2);line-height:2.4;margin:.5rem 0 0;padding-left:1.5rem;">
+    <li>既存の営業報告書Excelを開き、対象月シートを選択</li>
+    <li>ダウンロードしたファイルを開き A1〜全選択してコピー（Ctrl+A → Ctrl+C）</li>
+    <li>既存ExcelのA16セルを選択</li>
+    <li><strong>値のみ貼り付け</strong>（右クリック → 形式を選択 → 値）</li>
+    <li>既存の数式（合計・達成率）が自動計算されます</li>
+  </ol>
+</div>
+
+<!-- ===== 設定タブ ===== -->
+<div id="t-settings" style="display:none;">
+  <div class="card">
+    <div class="card-title">GASバックエンド接続設定</div>
+    <div id="conn-info" class="al ali" style="font-size:12px;">GASのURLを設定するとデータがGoogle Sheetsに自動保存されます。</div>
+    <div class="fl" style="margin-bottom:.75rem;">
+      <label class="lb">GAS WebアプリURL</label>
+      <input type="url" id="cfg-gas-url" class="fi" placeholder="https://script.google.com/macros/s/xxx/exec"/>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-p btn-sm" onclick="testGAS()">接続テスト</button>
+      <button class="btn btn-sm" onclick="saveGASUrl()">URLを保存</button>
+    </div>
+    <div id="gas-test-msg" style="margin-top:8px;font-size:12px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">店舗管理</div>
+    <div id="store-list" style="margin-bottom:1rem;"></div>
+    <div class="g2" style="align-items:end;">
+      <div class="fl"><label class="lb">店舗名を追加</label><input type="text" id="new-store" class="fi" placeholder="例：HGイオン○○店"/></div>
+      <button class="btn" onclick="addStore()">追加</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">月初会員数・予算設定 — <span id="cur-store-name" style="color:var(--text2);font-weight:400;"></span></div>
+    <div class="pair"><div><div class="pair-lbl">月初会員数（在籍）</div><input type="number" id="cfg-member" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">売上予算（月・円）</div><input type="number" id="cfg-budget" class="fi" placeholder="0" min="0"/></div></div>
+    <div class="pair"><div><div class="pair-lbl">入会予算（件）</div><input type="number" id="cfg-join-budget" class="fi" placeholder="0" min="0"/></div><div><div class="pair-lbl">退会予算（件）</div><input type="number" id="cfg-quit-budget" class="fi" placeholder="0" min="0"/></div></div>
+    <div style="margin-top:.75rem;display:flex;gap:8px;">
+      <button class="btn-p btn-sm" onclick="saveConfig()">設定を保存</button>
+    </div>
+    <div id="cfg-msg"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ============================================================
+// 設定・状態
+// ============================================================
+const LS_KEY = 'hg_app_v3';
+let DB = { stores:['HGイオン草津店'], curStore:'HGイオン草津店', data:{}, config:{}, gasUrl:'' };
+let charts = {};
+const COLS = ['D','E','F','G','H','J','K','L','M','O','R','S','T','U','X','Y','Z','AA','AB','AC','AD','AE','AF','AG','AH','AI','AJ','AK','AL','AN','AO','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ'];
+
+// ============================================================
+// ストレージ（localStorage + GAS）
+// ============================================================
+function loadLocal() {
+  try { const s = localStorage.getItem(LS_KEY); if(s) DB = JSON.parse(s); } catch(e){}
+  if(!DB.stores) DB.stores = ['HGイオン草津店'];
+  if(!DB.curStore) DB.curStore = DB.stores[0];
+  if(!DB.data) DB.data = {};
+  if(!DB.config) DB.config = {};
+  if(!DB.gasUrl) DB.gasUrl = '';
+}
+
+function saveLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
+}
+
+async function syncFromGAS() {
+  if(!DB.gasUrl) return;
+  setConnStatus('wait','同期中...');
+  try {
+    const res = await fetch(DB.gasUrl + '?action=getAll&store=' + encodeURIComponent(DB.curStore));
+    const json = await res.json();
+    if(json.ok) {
+      if(!DB.data[DB.curStore]) DB.data[DB.curStore] = {};
+      Object.assign(DB.data[DB.curStore], json.data);
+      saveLocal();
+      setConnStatus('ok','接続済み');
+      updateHeader();
+    }
+  } catch(e) { setConnStatus('ng','接続エラー'); }
+}
+
+async function saveToGAS(date, row) {
+  if(!DB.gasUrl) return true;
+  try {
+    const res = await fetch(DB.gasUrl, {
+      method:'POST',
+      body: JSON.stringify({ action:'save', store:DB.curStore, date, row })
+    });
+    const json = await res.json();
+    return json.ok;
+  } catch(e) { return false; }
+}
+
+async function testGAS() {
+  const url = document.getElementById('cfg-gas-url').value.trim();
+  if(!url) { showMsg('gas-test-msg','URLを入力してください','w'); return; }
+  showMsg('gas-test-msg','<span class="spin"></span> テスト中...','');
+  try {
+    const res = await fetch(url + '?action=ping');
+    const json = await res.json();
+    if(json.ok) showMsg('gas-test-msg','接続成功！','s');
+    else showMsg('gas-test-msg','レスポンスエラー: '+JSON.stringify(json),'e');
+  } catch(e) { showMsg('gas-test-msg','接続失敗: '+e.message,'e'); }
+}
+
+function saveGASUrl() {
+  DB.gasUrl = document.getElementById('cfg-gas-url').value.trim();
+  saveLocal();
+  showMsg('gas-test-msg','URLを保存しました。接続テストをしてください。','s');
+  if(DB.gasUrl) syncFromGAS();
+}
+
+function setConnStatus(type, text) {
+  const el = document.getElementById('conn-status');
+  const colors = { ok:'#2d7a4f', ng:'#b91c1c', wait:'#b45309' };
+  el.innerHTML = `<span class="conn-dot" style="background:${colors[type]};"></span>${text}`;
+}
+
+// ============================================================
+// ヘルパー
+// ============================================================
+function storeData() { return DB.data[DB.curStore] || (DB.data[DB.curStore] = {}); }
+function storeCfg() { return DB.config[DB.curStore] || (DB.config[DB.curStore] = {}); }
+function n(id) { return parseInt(document.getElementById(id)?.value) || 0; }
+
+function updateHeader() {
+  document.getElementById('sub-title').textContent = DB.curStore;
+  document.getElementById('store-btn').textContent = DB.curStore;
+  document.getElementById('cnt-badge').textContent = Object.keys(storeData()).length + '件';
+}
+
+function showMsg(id, msg, type) {
+  const el = document.getElementById(id); if(!el) return;
+  const cls = type==='s'?'als':type==='w'?'alw':type==='e'?'ale':'ali';
+  el.innerHTML = type ? `<div class="al ${cls}" style="margin-top:8px;">${msg}</div>` : `<div style="margin-top:8px;font-size:12px;color:var(--text2);">${msg}</div>`;
+  if(type) setTimeout(() => { if(el) el.innerHTML=''; }, 3500);
+}
+
+// ============================================================
+// タブ・セクション切替
+// ============================================================
+function sw(t) {
+  ['input','list','dashboard','export','settings'].forEach(x => {
+    document.getElementById('t-'+x).style.display = x===t ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nb').forEach((b,i) => {
+    b.classList.toggle('act', ['input','list','dashboard','export','settings'][i]===t);
+  });
+  if(t==='list') renderList();
+  if(t==='dashboard') renderDashboard();
+  if(t==='export') renderExpPreview();
+  if(t==='settings') renderSettings();
+}
+
+function showSec(id, btn) {
+  ['s1','s2','s3','s4','s5','s6'].forEach(s => {
+    document.getElementById(s).style.display = s===id ? 'block' : 'none';
+  });
+  document.querySelectorAll('.stb').forEach(b => b.classList.remove('act'));
+  btn.classList.add('act');
+}
+
+// ============================================================
+// 入力フォーム
+// ============================================================
+function getRow() {
+  const r = {}; COLS.forEach(c => { r[c] = n('i-'+c); }); return r;
+}
+
+function loadRowToForm(d) {
+  const r = storeData()[d]; if(!r) return;
+  COLS.forEach(c => { const el = document.getElementById('i-'+c); if(el) el.value = r[c] || ''; });
+  updateSalesTotal();
+}
+
+function clearForm() {
+  COLS.forEach(c => { const el = document.getElementById('i-'+c); if(el) el.value = ''; });
+  document.getElementById('d-st').textContent = '';
+  document.getElementById('total-sales').textContent = '¥0';
+}
+
+function updateSalesTotal() {
+  const s = n('i-S'), u = n('i-U');
+  document.getElementById('total-sales').textContent = '¥' + (s+u).toLocaleString();
+}
+
+function checkDate() {
+  const d = document.getElementById('i-date').value;
+  const el = document.getElementById('d-st');
+  if(storeData()[d]) {
+    el.textContent = '既存データあり（上書き）'; el.style.color = 'var(--warn)';
+    loadRowToForm(d);
+  } else {
+    el.textContent = '新規'; el.style.color = 'var(--text2)';
+  }
+}
+
+async function saveDay() {
+  const d = document.getElementById('i-date').value;
+  if(!d) { showMsg('save-msg','日付を選択してください','w'); return; }
+  const row = getRow();
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = '保存中...';
+  storeData()[d] = row;
+  saveLocal();
+  const gasOk = await saveToGAS(d, row);
+  btn.disabled = false; btn.textContent = 'この日を保存';
+  updateHeader();
+  const msg = DB.gasUrl ? (gasOk ? d+' を保存しました（ローカル＋GAS）' : d+' をローカルに保存しました（GAS保存失敗）') : d+' を保存しました';
+  showMsg('save-msg', msg, gasOk || !DB.gasUrl ? 's' : 'w');
+}
+
+function deleteDay(d) {
+  if(!confirm(d+'のデータを削除しますか？')) return;
+  delete storeData()[d]; saveLocal(); updateHeader(); renderList();
+}
+
+function editDay(d) {
+  document.getElementById('i-date').value = d;
+  loadRowToForm(d); sw('input'); checkDate();
+}
+
+// ============================================================
+// 一覧
+// ============================================================
+function renderList() {
+  const SD = storeData(), days = Object.keys(SD).sort();
+  const lEl = document.getElementById('day-list'), sEl = document.getElementById('sum-cards');
+  if(!days.length) { lEl.innerHTML='<p style="font-size:13px;color:var(--text2);">データがありません。</p>'; sEl.innerHTML=''; return; }
+  let tj=0,tq=0,ts=0,tv=0;
+  days.forEach(d=>{const r=SD[d];tj+=(r.G||0)+(r.H||0);tq+=(r.K||0)+(r.L||0)+(r.M||0);ts+=(r.S||0)+(r.U||0);tv+=r.D||0;});
+  sEl.innerHTML=`
+    <div class="sc"><div class="sl">入力日数</div><div class="sv">${days.length}日</div></div>
+    <div class="sc"><div class="sl">累計来店</div><div class="sv">${tv}人</div></div>
+    <div class="sc"><div class="sl">累計入会</div><div class="sv">${tj}件</div></div>
+    <div class="sc"><div class="sl">累計売上</div><div class="sv" style="font-size:17px;">¥${ts.toLocaleString()}</div></div>`;
+  const dow=['日','月','火','水','木','金','土'];
+  lEl.innerHTML = days.map(d=>{
+    const r=SD[d], dt=new Date(d);
+    const j=(r.G||0)+(r.H||0), q=(r.K||0)+(r.L||0)+(r.M||0), s=(r.S||0)+(r.U||0);
+    return`<div class="dr">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${d}（${dow[dt.getDay()]}）</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px;">来店${r.D||0} 入会${j} 退会${q} 売上¥${s.toLocaleString()}</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn btn-sm" onclick="editDay('${d}')">編集</button>
+        <button class="btn-d" onclick="deleteDay('${d}')">削除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// ダッシュボード
+// ============================================================
+function renderDashboard() {
+  const m = parseInt(document.getElementById('db-month').value);
+  const SD = storeData(), cfg = storeCfg();
+  const days = Object.keys(SD).filter(d=>new Date(d).getMonth()+1===m).sort();
+  const el = document.getElementById('db-content');
+  if(!days.length) { el.innerHTML='<p style="font-size:13px;color:var(--text2);">'+m+'月のデータがありません。</p>'; return; }
+  let tj=0,tq=0,ts=0,tv=0;
+  days.forEach(d=>{const r=SD[d];tj+=(r.G||0)+(r.H||0);tq+=(r.K||0)+(r.L||0)+(r.M||0);ts+=(r.S||0)+(r.U||0);tv+=r.D||0;});
+  const bud=cfg.budget||0, jbud=cfg.joinBudget||0, mem=cfg.member||0;
+  const memNow = mem+tj-tq;
+  const achv = bud>0?Math.round(ts/bud*100):null;
+  const jachv = jbud>0?Math.round(tj/jbud*100):null;
+  const labels = days.map(d=>d.slice(8));
+  const salesData = days.map(d=>{const r=SD[d];return(r.S||0)+(r.U||0);});
+  const visitData = days.map(d=>SD[d].D||0);
+  const joinData = days.map(d=>(SD[d].G||0)+(SD[d].H||0));
+
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:1rem;">
+      <div class="sc"><div class="sl">月累計売上</div><div class="sv" style="font-size:17px;">¥${ts.toLocaleString()}</div>${bud?`<div class="sub">予算比 ${achv}%　予算¥${bud.toLocaleString()}</div>`:''}</div>
+      <div class="sc"><div class="sl">入会数</div><div class="sv">${tj}件</div>${jbud?`<div class="sub">達成率 ${jachv}%　予算${jbud}件</div>`:''}</div>
+      <div class="sc"><div class="sl">退会数</div><div class="sv">${tq}件</div></div>
+      <div class="sc"><div class="sl">月間来店</div><div class="sv">${tv}人</div></div>
+    </div>
+    ${mem?`<div class="sc" style="margin-bottom:1rem;"><div class="sl">会員数推移</div><div style="display:flex;gap:1.5rem;margin-top:6px;flex-wrap:wrap;">
+      <span style="font-size:13px;">月初 <strong>${mem}</strong>人</span>
+      <span style="font-size:13px;">暫定月末 <strong>${memNow}</strong>人</span>
+      <span style="font-size:13px;">増減 <strong style="color:${memNow-mem>=0?'var(--success)':'var(--danger)'}">${memNow-mem>=0?'+':''}${memNow-mem}</strong></span>
+    </div></div>`:''}
+    <div class="card" style="margin-bottom:.75rem;"><div class="card-title">日別売上推移</div><canvas id="ch-sales" height="100"></canvas></div>
+    <div class="g2">
+      <div class="card"><div class="card-title">日別来店数</div><canvas id="ch-visit" height="120"></canvas></div>
+      <div class="card"><div class="card-title">日別入会数</div><canvas id="ch-join" height="120"></canvas></div>
+    </div>`;
+
+  setTimeout(()=>{
+    const mk=(id,lbl,data,color)=>{
+      if(charts[id])charts[id].destroy();
+      const ctx=document.getElementById(id); if(!ctx)return;
+      charts[id]=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:lbl,data,backgroundColor:color+'22',borderColor:color,borderWidth:1.5,borderRadius:3}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:10}}}}}});
+    };
+    mk('ch-sales','売上',salesData,'#1a1a1a');
+    mk('ch-visit','来店',visitData,'#1D9E75');
+    mk('ch-join','入会',joinData,'#BA7517');
+  },80);
+}
+
+// ============================================================
+// Excel出力
+// ============================================================
+function renderExpPreview() {
+  const m = parseInt(document.getElementById('exp-m').value);
+  const days = Object.keys(storeData()).filter(d=>new Date(d).getMonth()+1===m).sort();
+  const el = document.getElementById('exp-preview');
+  if(!days.length){el.textContent=m+'月のデータがありません。';return;}
+  el.textContent = m+'月：'+days.length+'日分（'+days[0]+' 〜 '+days[days.length-1]+'）を出力します。';
+}
+
+function exportExcel() {
+  const m = parseInt(document.getElementById('exp-m').value);
+  const expType = document.getElementById('exp-type').value;
+  const SD = storeData();
+  const days = Object.keys(SD).filter(d=>new Date(d).getMonth()+1===m).sort();
+  if(!days.length){document.getElementById('exp-msg').textContent='この月のデータがありません。';return;}
+  const wb = XLSX.utils.book_new();
+  const dow = ['日','月','火','水','木','金','土'];
+
+  if(expType==='paste') {
+    const MAX_COL=69;
+    const aoa = days.map(d=>{
+      const r=SD[d], dt=new Date(d);
+      const row=new Array(MAX_COL).fill('');
+      row[0]=Math.floor((dt-new Date(1899,11,30))/86400000);
+      row[2]=dt.getDay()+1;
+      row[3]=r.D||0;row[4]=r.E||0;row[5]=r.F||0;
+      row[6]=r.G||0;row[7]=r.H||0;row[8]=(r.G||0)+(r.H||0);
+      row[9]=r.J||0;row[10]=r.K||0;row[11]=r.L||0;row[12]=r.M||0;
+      row[13]=(r.K||0)+(r.L||0)+(r.M||0);row[14]=r.O||0;
+      row[17]=r.R||0;row[18]=r.S||0;row[19]=r.T||0;row[20]=r.U||0;
+      row[21]=(r.R||0)+(r.T||0);row[22]=(r.S||0)+(r.U||0);
+      row[23]=r.X||0;row[24]=r.Y||0;row[25]=r.Z||0;row[26]=r.AA||0;
+      row[27]=r.AB||0;row[28]=r.AC||0;row[29]=r.AD||0;row[30]=r.AE||0;
+      row[31]=r.AF||0;row[32]=r.AG||0;row[33]=r.AH||0;row[34]=r.AI||0;
+      row[35]=r.AJ||0;row[36]=r.AK||0;row[37]=r.AL||0;
+      row[39]=r.AN||0;row[40]=r.AO||0;row[41]=r.AP||0;row[42]=r.AQ||0;
+      row[43]=r.AR||0;row[44]=r.AS||0;row[45]=r.AT||0;row[46]=r.AU||0;
+      row[47]=r.AV||0;row[48]=r.AW||0;row[49]=r.AX||0;row[50]=r.AY||0;
+      row[51]=r.AZ||0;row[52]=r.BA||0;row[53]=r.BB||0;row[54]=r.BC||0;
+      row[55]=r.BD||0;row[56]=r.BE||0;row[57]=r.BF||0;row[58]=r.BG||0;
+      row[59]=r.BH||0;row[60]=r.BI||0;row[61]=r.BJ||0;row[62]=r.BK||0;
+      row[63]=r.BL||0;row[64]=r.BM||0;row[65]=r.BN||0;row[66]=r.BO||0;
+      row[67]=r.BP||0;row[68]=r.BQ||0;
+      return row;
+    });
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols']=Array(MAX_COL).fill({wch:8});ws['!cols'][0]={wch:12};
+    XLSX.utils.book_append_sheet(wb,ws,m+'月度_貼付用');
+    const guide=[['【貼り付け手順】'],['1. 既存Excelで対象月シートを開く'],['2. このファイルのA1〜全選択コピー（Ctrl+A→Ctrl+C）'],['3. 既存ExcelのA16セルを選択'],['4. 右クリック→形式を選択→値のみ貼り付け'],[''],['店舗：'+DB.curStore]];
+    const wsG=XLSX.utils.aoa_to_sheet(guide);wsG['!cols']=[{wch:50}];
+    XLSX.utils.book_append_sheet(wb,wsG,'使い方');
+  } else {
+    const hdrs=['日付','曜日','来店(D)','見学(E)','体験(F)','入会店頭(G)','入会WEB(H)','入会計','休会(J)','退会通常(K)','退会未納(L)','退会不良(M)','退会計','次月退会(O)','CC件(R)','CC金(S)','現金件(T)','現金金(U)','入会金件(X)','入会金額(Y)','事務件(Z)','事務金(AA)','月会費件(AB)','月会費金(AC)','年会費件(AD)','年会費金(AE)','休会件(AF)','休会金(AG)','退会件(AH)','退会金(AI)','ビジター件(AJ)','ビジター金(AK)','MTM件(AL)','チケット件(AN)','チケット金(AO)','ロッカー件(AP)','ロッカー金(AQ)','打席件(AR)','打席金(AS)','水素件(AT)','水素金(AU)','ナイト件(AV)','ナイト金(AW)','平日件(AX)','平日金(AY)','全日件(AZ)','全日金(BA)','プレミアム件(BB)','プレミアム金(BC)','リロ件(BD)','リロ金(BE)','グループ件(BF)','グループ金(BG)','法人件(BH)','法人金(BI)','レンジ件(BJ)','レンジ金(BK)','VIP件(BL)','VIP金(BM)','物販件(BN)','物販金(BO)','他件(BP)','他金(BQ)'];
+    const rows=[hdrs,...days.map(d=>{const r=SD[d],dt=new Date(d);return[d,dow[dt.getDay()],r.D||0,r.E||0,r.F||0,r.G||0,r.H||0,(r.G||0)+(r.H||0),r.J||0,r.K||0,r.L||0,r.M||0,(r.K||0)+(r.L||0)+(r.M||0),r.O||0,r.R||0,r.S||0,r.T||0,r.U||0,r.X||0,r.Y||0,r.Z||0,r.AA||0,r.AB||0,r.AC||0,r.AD||0,r.AE||0,r.AF||0,r.AG||0,r.AH||0,r.AI||0,r.AJ||0,r.AK||0,r.AL||0,r.AN||0,r.AO||0,r.AP||0,r.AQ||0,r.AR||0,r.AS||0,r.AT||0,r.AU||0,r.AV||0,r.AW||0,r.AX||0,r.AY||0,r.AZ||0,r.BA||0,r.BB||0,r.BC||0,r.BD||0,r.BE||0,r.BF||0,r.BG||0,r.BH||0,r.BI||0,r.BJ||0,r.BK||0,r.BL||0,r.BM||0,r.BN||0,r.BO||0,r.BP||0,r.BQ||0];})];
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:12},{wch:4},...Array(hdrs.length-2).fill({wch:9})];
+    XLSX.utils.book_append_sheet(wb,ws,m+'月度_確認用');
+  }
+  const year=m<=2?new Date().getFullYear()+1:new Date().getFullYear();
+  XLSX.writeFile(wb,`HG_${DB.curStore}_${year}${String(m).padStart(2,'0')}_${expType==='paste'?'貼付用':'確認用'}.xlsx`);
+  document.getElementById('exp-msg').textContent = 'ダウンロードしました。';
+}
+
+// ============================================================
+// 設定
+// ============================================================
+function renderSettings() {
+  document.getElementById('cur-store-name').textContent = DB.curStore;
+  document.getElementById('cfg-gas-url').value = DB.gasUrl || '';
+  const cfg = storeCfg();
+  document.getElementById('cfg-member').value = cfg.member || '';
+  document.getElementById('cfg-budget').value = cfg.budget || '';
+  document.getElementById('cfg-join-budget').value = cfg.joinBudget || '';
+  document.getElementById('cfg-quit-budget').value = cfg.quitBudget || '';
+  const el = document.getElementById('store-list');
+  el.innerHTML = DB.stores.map(s=>`
+    <div class="dr" style="margin-bottom:4px;">
+      <span style="font-size:13px;${s===DB.curStore?'font-weight:600;':''}">${s}${s===DB.curStore?' ✓':''}</span>
+      <div style="display:flex;gap:5px;">
+        ${s!==DB.curStore?`<button class="btn btn-sm" onclick="switchStore('${s}')">切替</button>`:''}
+        ${DB.stores.length>1&&s!==DB.curStore?`<button class="btn-d" onclick="removeStore('${s}')">削除</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function switchStore(name) {
+  DB.curStore = name; saveLocal(); updateHeader(); renderSettings();
+  syncFromGAS();
+  showMsg('cfg-msg', name+'に切り替えました','s');
+}
+
+function addStore() {
+  const nm = document.getElementById('new-store').value.trim(); if(!nm) return;
+  if(DB.stores.includes(nm)){showMsg('cfg-msg','既に存在します','w');return;}
+  DB.stores.push(nm); document.getElementById('new-store').value=''; saveLocal(); renderSettings();
+}
+
+function removeStore(name) {
+  if(!confirm(name+'を削除しますか？')) return;
+  DB.stores = DB.stores.filter(s=>s!==name); saveLocal(); renderSettings();
+}
+
+function saveConfig() {
+  if(!DB.config) DB.config = {};
+  DB.config[DB.curStore] = {
+    member: parseInt(document.getElementById('cfg-member').value)||0,
+    budget: parseInt(document.getElementById('cfg-budget').value)||0,
+    joinBudget: parseInt(document.getElementById('cfg-join-budget').value)||0,
+    quitBudget: parseInt(document.getElementById('cfg-quit-budget').value)||0
+  };
+  saveLocal(); showMsg('cfg-msg','保存しました','s');
+}
+
+// ============================================================
+// 初期化
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadLocal();
+  updateHeader();
+  document.getElementById('i-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('i-date').addEventListener('change', checkDate);
+  document.getElementById('i-S').addEventListener('input', updateSalesTotal);
+  document.getElementById('i-U').addEventListener('input', updateSalesTotal);
+  if(DB.gasUrl) {
+    syncFromGAS();
+  } else {
+    setConnStatus('ng', 'GAS未設定');
+  }
+});
+</script>
+</body>
+</html>
